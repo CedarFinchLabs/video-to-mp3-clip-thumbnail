@@ -1,0 +1,11 @@
+{
+  "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+  "start": 0,
+  "seconds": 3,
+  "layout": "portrait",
+  "formats": [
+    "mp4",
+    "mp3",
+    "jpg"
+  ]
+}

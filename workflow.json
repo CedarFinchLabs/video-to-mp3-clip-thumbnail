@@ -1,0 +1,198 @@
+{
+  "name": "Create a portrait video clip, MP3 and thumbnail with Apify for social handoff",
+  "nodes": [
+    {
+      "name": "Start a manual run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "id": "65cb639d-ad48-4278-b659-55a7814d72a8",
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Set clip and layout",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "id": "ff266eda-349d-48c1-9842-0da581eff47a",
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"url\": \"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4\",\n  \"start\": 0,\n  \"seconds\": 3,\n  \"layout\": \"portrait\",\n  \"formats\": [\n    \"mp4\",\n    \"mp3\",\n    \"jpg\"\n  ]\n}",
+        "options": {}
+      }
+    },
+    {
+      "name": "Run MediaBatch on Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "b1ae3ba8-5867-4995-bcb4-4b002ad3d520",
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/obliging_marshland~media-batch/run-sync-get-dataset-items?maxTotalChargeUsd=0.05",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 310000
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "name": "Assemble the delivery page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "d8ce764c-9b07-4c4e-b27e-fbe8c94cc676",
+      "position": [
+        800,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows=$input.all().map(i=>i.json).filter(r=>Object.keys(r).length);\nif(!rows.length) throw new Error('No assets returned. Check the source URL and Apify run.');\nconst esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\"','&quot;');\nconst link=u=>/^https:\\/\\//i.test(u)?esc(u):'#';\n\nconst cards=rows.map(r=>{\n const u=link(r.url);\n const preview=r.mime.startsWith('image/')?'<img alt=\"Thumbnail\" src=\"'+u+'\">':r.mime.startsWith('audio/')?'<audio controls src=\"'+u+'\"></audio>':'<video controls preload=\"metadata\" src=\"'+u+'\"></video>';\n return '<article>'+preview+'<p><a href=\"'+u+'\">'+esc(r.file)+'</a> \u00b7 '+Math.ceil(r.bytes/1024)+' KB</p></article>';\n});\n\nconst page='<!doctype html><meta charset=\"utf-8\"><meta name=\"referrer\" content=\"no-referrer\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Social assets</title><style>body{font:16px system-ui;background:#102234;color:#efffff;margin:5%}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px}article{padding:18px;background:#1a3549;border-radius:16px}a{color:#8bf4d1}img,audio,video{width:100%;max-height:360px;object-fit:contain;display:block;margin-bottom:12px}</style><h1>Social assets</h1><p>Save your picks before the links expire.</p><main>'+cards.join('')+'</main>';\nreturn [{json:{page}}];"
+      }
+    },
+    {
+      "name": "Download HTML report",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "id": "7e940018-a694-4264-8e40-b10e9df14a47",
+      "position": [
+        1060,
+        300
+      ],
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "page",
+        "options": {
+          "fileName": "media-batch.html"
+        }
+      }
+    },
+    {
+      "name": "Guide 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "b7d88068-00ce-4c7e-a516-2a29345bc55c",
+      "position": [
+        -60,
+        40
+      ],
+      "parameters": {
+        "content": "## 1. Configure inputs\nSocial producers can hand off a vertical clip, audio and still image from a single source.\n\nUse a direct public video with audio that you own. Set start and seconds for the excerpt. For silent clips remove mp3.",
+        "width": 480,
+        "height": 460,
+        "color": 5
+      }
+    },
+    {
+      "name": "Guide 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "7b44dcfb-7093-400b-be54-615f3d225d6f",
+      "position": [
+        440,
+        40
+      ],
+      "parameters": {
+        "content": "## 2. Connect Apify\nIn the HTTP node select your own Header Auth credential. Set the name to `Authorization` and the value to `Bearer YOUR_APIFY_TOKEN`. Keep tokens out of the workflow.",
+        "width": 300,
+        "height": 460,
+        "color": 4
+      }
+    },
+    {
+      "name": "Guide 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "b630b743-95a1-4b20-b177-861b4a35b943",
+      "position": [
+        760,
+        40
+      ],
+      "parameters": {
+        "content": "## 3. Save the report\nBuild an HTML delivery page with file sizes and previews. Open it online and save assets before links expire. Only share the page with intended recipients.",
+        "width": 520,
+        "height": 460,
+        "color": 6
+      }
+    },
+    {
+      "name": "Guide 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "299da45b-5b94-410a-a8be-b91a54cc24db",
+      "position": [
+        -60,
+        530
+      ],
+      "parameters": {
+        "content": "### Usage and privacy\nThis template is free. Cedar Finch operates [MediaBatch](https://apify.com/obliging_marshland/media-batch), a usage-priced Apify Actor. Runs use your Apify credits. Check your balance before scheduling. Only send inputs you are authorized to share with Apify.",
+        "width": 1340,
+        "height": 150,
+        "color": 3
+      }
+    }
+  ],
+  "connections": {
+    "Start a manual run": {
+      "main": [
+        [
+          {
+            "node": "Set clip and layout",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set clip and layout": {
+      "main": [
+        [
+          {
+            "node": "Run MediaBatch on Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run MediaBatch on Apify": {
+      "main": [
+        [
+          {
+            "node": "Assemble the delivery page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble the delivery page": {
+      "main": [
+        [
+          {
+            "node": "Download HTML report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

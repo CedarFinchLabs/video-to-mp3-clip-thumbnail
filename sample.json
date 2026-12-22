@@ -1,0 +1,20 @@
+[
+  {
+    "file": "clip.mp4",
+    "mime": "video/mp4",
+    "bytes": 921600,
+    "url": "https://example.org/clip.mp4"
+  },
+  {
+    "file": "clip.mp3",
+    "mime": "audio/mpeg",
+    "bytes": 65536,
+    "url": "https://example.org/clip.mp3"
+  },
+  {
+    "file": "clip.jpg",
+    "mime": "image/jpeg",
+    "bytes": 28672,
+    "url": "https://example.org/clip.jpg"
+  }
+]
