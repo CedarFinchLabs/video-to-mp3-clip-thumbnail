@@ -4,6 +4,8 @@ Prepare a social media handoff from a single public video. Python creates a file
 
 [Open MediaBatch on Apify](https://apify.com/obliging_marshland/media-batch) · [n8n workflow](workflow.json) · [Example input](input.json)
 
+**[Tutorial · How to check MP4 clips, MP3 audio and JPEG thumbnails with Python](TUTORIAL.md)**
+
 ## Try it offline
 
 Download and extract this repository. Open a terminal in its folder and run the following command with Python 3.9 or newer. No packages, credentials or network connection are required.
